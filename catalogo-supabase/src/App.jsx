@@ -1,58 +1,18 @@
-import { useState, useEffect } from "react";
-import { supabase } from "./supabase";
-function App() {
-  const [produtos, setProdutos] = useState([]);
-  const [titulo, setTitulo] = useState("");
-  const [preco, setPreco] = useState("");
-
-  
-  async function adicionarProduto(event) {
-  event.preventDefault();
-  if (!titulo.trim() || preco === "" ||
-      !Number.isFinite(Number(preco)) || Number(preco) < 0) return;
-  const { error } = await supabase.from("produtos").insert({
-    title: titulo.trim(), price: Number(preco)
-  });
-  if (error) { console.log(error); return; }
-  setTitulo("");
-  setPreco("");
-  await carregarProdutos();
+import { Routes, Route } from "react-router-dom";
+import Menu from "./components/menu";
+import Home from "./pages/home";
+import About from "./pages/about";
+import Products from "./pages/products";
+import NewProduct from "./pages/new-product";
+import EditProduct from "./pages/edit-product";
+import NotFound from "./pages/not-found";
+export default function App() {
+return <><Menu /><Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/products" element={<Products />} />
+    <Route path="/products/new" element={<NewProduct />} />
+    <Route path="/products/edit/:id" element={<EditProduct />} />
+    <Route path="/about" element={<About />} />
+    <Route path="*" element={<NotFound />} />
+  </Routes></>;
 }
-
-
-  
-  async function carregarProdutos() {
-    const { data, error } = await supabase.from("produtos").select("*");
-    console.log("DADOS:", data, "ERRO:", error);
-    if (error) return;
-    setProdutos(data);
-  }
-  useEffect(() => { carregarProdutos(); }, []);
-  return (
-  <main>
-    <h1>Catálogo Supabase</h1>
-    <p>Total: {produtos.length}</p>
-    
-    <form onSubmit={adicionarProduto}>
-  <input type="text" placeholder="Nome do produto"
-    value={titulo} onChange={e => setTitulo(e.target.value)}
-    required />
-  <input type="number" placeholder="Preço"
-    value={preco} onChange={e => setPreco(e.target.value)}
-    min="0" step="0.01" required />
-  <button type="submit">Adicionar</button>
-</form>
-
-
-    <ul>
-      {produtos.map(produto => (
-        <li key={produto.id}>
-          {produto.title} - {produto.price} €
-        </li>
-      ))}
-    </ul>
-  </main>
-);
-
-}
-export default App;
